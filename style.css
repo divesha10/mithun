@@ -1,0 +1,28 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom, #ffe6f2, #ffffff);
+    text-align: center;
+    padding: 40px;
+}
+
+h1 {
+    color: #ff4d79;
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #555;
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #ffffff;
+    width: 80%;
+    max-width: 500px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday!</title>
+  <style>
+    :root{--bg:#fff7fb;--card:#ffffff;--accent:#ff6b81;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#fff);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .card{width:100%;max-width:880px;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(15,23,42,0.08);overflow:hidden;position:relative}
+
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:36px}
+    @media (max-width:820px){.hero{grid-template-columns:1fr;}
+      .right{order:-1}
+    }
+
+    .left h1{font-size:34px;margin:0 0 8px;color:#111827}
+    .left p{margin:0 0 18px;color:var(--muted)}
+
+    .big-emoji{font-size:56px;margin-bottom:12px}
+
+    .actions{display:flex;gap:12px}
+    .btn{background:var(--accent);color:#fff;padding:10px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+    .btn.secondary{background:transparent;color:var(--accent);border:2px solid rgba(255,107,129,0.12)}
+
+    .right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+    .card-inside{background:linear-gradient(180deg,#fff,#fff);border-radius:12px;padding:18px;width:100%;text-align:center}
+    input[name="name"]{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ee;font-size:16px}
+
+    .balloons{position:absolute;right:20px;top:-20px;pointer-events:none}
+    .balloon{width:36px;height:48px;border-radius:18px;background:var(--accent);position:absolute;opacity:0.9;transform-origin:center bottom}
+    .confetti{position:absolute;inset:0;pointer-events:none}
+
+    footer{padding:14px 36px;border-top:1px solid #f3f4f6;color:var(--muted);font-size:14px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hero">
+      <div class="left" style="padding:8px 0 8px 8px">
+        <div class="big-emoji">🎂 🎈</div>
+        <h1 id="title">Happy Birthday, Friend!</h1>
+        <p id="subtitle">Wishing you a day filled with love, laughter and cake. Click the button to send a surprise.</p>
+
+        <div class="actions">
+          <button class="btn" id="surpriseBtn">Show Surprise</button>
+          <button class="btn secondary" id="changeName">Change Name</button>
+        </div>
+
+        <div style="margin-top:18px">
+          <strong>Countdown:</strong> <span id="countdown">—</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="card-inside">
+          <p style="margin:0 0 10px">Make it personal — enter a name below and hit <em>Change Name</em>.</p>
+          <input name="name" id="nameInput" placeholder="e.g. Sara" />
+          <div style="height:12px"></div>
+          <small style="color:var(--muted)">Tip: open this file in a browser or send to a friend!</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="confetti" id="confettiContainer"></div>
+    <div class="balloons" aria-hidden="true">
+      <!-- decorative balloons created by JS -->
+    </div>
+
+    <footer>
+      Built with ❤️ — edit the file to customize colors, text, or add music.
+    </footer>
+  </div>
+
+  <script>
+    // --- simple countdown to next birthday (default: next year same date if not set) ---
+    function nextBirthdayDate(name){
+      // default: Dec 25 this year as example; user can change below
+      const defaultMonth = 11; // 0-based (11 = December)
+      const defaultDay = 25;
+      const now = new Date();
+      let year = now.getFullYear();
+      let d = new Date(year, defaultMonth, defaultDay, 0,0,0);
+      if (d <= now) d = new Date(year+1, defaultMonth, defaultDay,0,0,0);
+      return d;
+    }
+
+    const countdownEl = document.getElementById('countdown');
+    function updateCountdown(){
+      const target = nextBirthdayDate();
+      const diff = target - new Date();
+      if (diff <= 0){ countdownEl.textContent = 'Today!'; return; }
+      const days = Math.floor(diff/86400000);
+      const hours = Math.floor((diff%86400000)/3600000);
+      const mins = Math.floor((diff%3600000)/60000);
+      countdownEl.textContent = `${days}d ${hours}h ${mins}m`;
+    }
+    setInterval(updateCountdown, 1000*30);
+    updateCountdown();
+
+    // --- simple confetti generator ---
+    const confettiContainer = document.getElementById('confettiContainer');
+    function throwConfetti(){
+      for (let i=0;i<70;i++){
+        const el = document.createElement('div');
+        el.style.position='absolute';
+        el.style.width = Math.random() * 10 + 6 + 'px';
+        el.style.height = Math.random() * 14 + 6 + 'px';
+        el.style.left = Math.random()*100 + '%';
+        el.style.top = '-10%';
+        el.style.transform = 'rotate(' + Math.random()*360 + 'deg)';
+        el.style.background = ['#FF6384','#36A2EB','#FFCE56','#8AFFC1','#B28CFF'][Math.floor(Math.random()*5)];
+        el.style.opacity = Math.random()*0.9+0.3;
+        el.style.borderRadius = '2px';
+        el.style.pointerEvents='none';
+        confettiContainer.appendChild(el);
+        const fall = el.animate([
+          {transform: 'translateY(0) rotate(0deg)', opacity:1},
+          {transform: `translateY(${innerHeight + 200}px) rotate(${Math.random()*720}deg)`, opacity:0.8}
+        ],{duration:1800+Math.random()*1600, easing:'cubic-bezier(.2,.9,.3,1)'});
+        fall.onfinish = ()=> el.remove();
+      }
+    }
+
+    // --- decorative balloons ---
+    const balloonColors = ['#FF6B81','#FFB86B','#6BCBFF','#9BFFB8','#C58CFF'];
+    const balloonContainer = document.querySelector('.balloons');
+    for (let i=0;i<6;i++){
+      const b = document.createElement('div');
+      b.className='balloon';
+      b.style.background = balloonColors[i % balloonColors.length];
+      b.style.right = (i*54)+'px';
+      b.style.top = (i*8 - 10) + 'px';
+      b.style.transform = `rotate(${(i%2?1:-1)*8}deg)`;
+      balloonContainer.appendChild(b);
+      // simple float animation
+      b.animate([
+        {transform: b.style.transform + ' translateY(0)'},
+        {transform: b.style.transform + ' translateY(18px)'}
+      ],{duration:3000 + i*300, direction:'alternate', iterations:Infinity, easing:'ease-in-out'});
+    }
+
+    // --- interactions ---
+    document.getElementById('surpriseBtn').addEventListener('click', ()=>{
+      throwConfetti();
+      const title = document.getElementById('title');
+      title.textContent = '🎉 Surprise! Happy Birthday! 🎉';
+      // small pulse
+      title.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:700});
+    });
+
+    document.getElementById('changeName').addEventListener('click', ()=>{
+      const name = document.getElementById('nameInput').value.trim();
+      const title = document.getElementById('title');
+      const subtitle = document.getElementById('subtitle');
+      if (name){
+        title.textContent = `Happy Birthday, ${name}!`;
+        subtitle.textContent = `Sending all my love to ${name} on their special day.`;
+      } else {
+        title.textContent = 'Happy Birthday, Friend!';
+        subtitle.textContent = 'Wishing you a day filled with love, laughter and cake.';
+      }
+    });
+
+    // make the Enter key trigger the change name button
+    document.getElementById('nameInput').addEventListener('keydown', (e)=>{if(e.key==='Enter') document.getElementById('changeName').click();});
+
+  </script>
+</body>
+</html>
